@@ -13,7 +13,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  /* We can add other options if needed, like server external packages for sharp */
   serverExternalPackages: ["sharp"],
 };
 

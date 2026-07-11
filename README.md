@@ -2,6 +2,9 @@
 
 A modern, high-performance, and secure web application to convert public image links (including Instagram carousels), web gallery links, direct image URLs, and local files into highly optimized PDF documents.
 
+![ImageLink2PDF Dashboard Mockup](public/app_snapshot.png)
+
+
 Built entirely using **Next.js 16**, **React 19**, **TypeScript**, and **Tailwind CSS v4**, processing is executed directly inside the user's browser whenever possible to guarantee maximum privacy and speed.
 
 ---
