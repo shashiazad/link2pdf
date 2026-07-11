@@ -56,9 +56,8 @@ export class InstagramExtractor implements ImageExtractor {
       }
 
       // Resolve metadata for extracted images in parallel
-      const extractedImages: ExtractedImage[] = [];
 
-      const fetchMetadata = async (imgUrl: string) => {
+      const fetchMetadata = async (imgUrl: string): Promise<ExtractedImage> => {
         try {
           const imgResponse = await fetch(imgUrl, {
             headers: {
@@ -68,41 +67,37 @@ export class InstagramExtractor implements ImageExtractor {
           });
           
           if (!imgResponse.ok) {
-            // Fallback dimensions if fetch fails
-            extractedImages.push({
+            return {
               url: imgUrl,
               width: 1080,
               height: 1080,
               mimeType: "image/jpeg",
-            });
-            return;
+            };
           }
 
           const arrayBuffer = await imgResponse.arrayBuffer();
           const buffer = Buffer.from(arrayBuffer);
           const metadata = await sharp(buffer).metadata();
 
-          extractedImages.push({
+          return {
             url: imgUrl,
             width: metadata.width || 1080,
             height: metadata.height || 1080,
             mimeType: `image/${metadata.format || "jpeg"}`,
-          });
+          };
         } catch (err) {
           console.error(`Failed to resolve metadata for Instagram image:`, err);
-          // Fallback dimensions
-          extractedImages.push({
+          return {
             url: imgUrl,
             width: 1080,
             height: 1080,
             mimeType: "image/jpeg",
-          });
+          };
         }
       };
 
-      // Query in parallel
-      await Promise.all(imageUrls.map(url => fetchMetadata(url)));
-
+      // Query in parallel and guarantee original order conservation
+      const extractedImages = await Promise.all(imageUrls.map(url => fetchMetadata(url)));
       return extractedImages;
     } catch (error: any) {
       console.error("Error in InstagramExtractor:", error);
