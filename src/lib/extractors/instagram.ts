@@ -39,44 +39,56 @@ export class InstagramExtractor implements ImageExtractor {
       const html = await response.text();
 
       // 3. Search for image URLs in the embed HTML.
-      // Instagram embeds contain script tags with JSON data. We can look for `"display_url":"..."` or `"display_resources":[...]` or `display_url` keys.
       const imageUrls: string[] = [];
 
+      const isRealMediaUrl = (urlUrl: string): boolean => {
+        const lower = urlUrl.toLowerCase();
+        return (
+          urlUrl.startsWith("http") &&
+          (lower.includes("cdninstagram.com") || lower.includes("fbcdn.net")) &&
+          !lower.includes("/rsrc.php/") &&
+          !lower.includes("/profile_pic/") &&
+          !lower.endsWith(".js") &&
+          !lower.endsWith(".css") &&
+          !lower.endsWith(".ico") &&
+          !lower.endsWith(".json")
+        );
+      };
+
       // Regex to find "display_url": "https://..." or display_url: 'https://...'
-      // Instagram JSON escaped backslashes in URLs, e.g. "https:\/\/..."
       const displayUrlRegex = /"display_url"\s*:\s*"([^"]+)"/g;
       let match;
       while ((match = displayUrlRegex.exec(html)) !== null) {
         const cleanUrl = match[1].replace(/\\/g, "");
-        if (cleanUrl.startsWith("http") && !imageUrls.includes(cleanUrl)) {
+        if (isRealMediaUrl(cleanUrl) && !imageUrls.includes(cleanUrl)) {
           imageUrls.push(cleanUrl);
         }
       }
 
-      // If no display_urls found, look for src urls in script data or standard image sources
+      // Fallback: look for src urls in script data or standard image sources
       if (imageUrls.length === 0) {
         const srcRegex = /"src"\s*:\s*"([^"]+)"/g;
         while ((match = srcRegex.exec(html)) !== null) {
           const cleanUrl = match[1].replace(/\\/g, "");
-          if (cleanUrl.startsWith("http") && !imageUrls.includes(cleanUrl) && !cleanUrl.includes("profile_pic")) {
+          if (isRealMediaUrl(cleanUrl) && !imageUrls.includes(cleanUrl)) {
             imageUrls.push(cleanUrl);
           }
         }
       }
 
-      // Fallback: search for standard html img tags
+      // Fallback 2: search for standard html img tags
       if (imageUrls.length === 0) {
         const imgTagsRegex = /<img[^>]+src="([^"]+)"/g;
         while ((match = imgTagsRegex.exec(html)) !== null) {
           const cleanUrl = match[1].replace(/&amp;/g, "&");
-          if (cleanUrl.startsWith("http") && !imageUrls.includes(cleanUrl) && !cleanUrl.includes("profile_pic")) {
+          if (isRealMediaUrl(cleanUrl) && !imageUrls.includes(cleanUrl)) {
             imageUrls.push(cleanUrl);
           }
         }
       }
 
       if (imageUrls.length === 0) {
-        throw new Error("No images found in Instagram embed content.");
+        throw new Error("This content is private or inaccessible. Please provide a publicly accessible URL.");
       }
 
       // 4. Resolve metadata for extracted images

@@ -23,6 +23,7 @@ export interface ImageMetadata {
   height: number;
   format: string; // e.g. jpeg, png, webp, svg, gif, bmp, tiff
   rotation: number; // 0, 90, 180, 270 degrees
+  selected?: boolean; // toggle selection for PDF compilation
 }
 
 export interface ExtractedImage {

@@ -10,6 +10,7 @@ interface PreviewGridProps {
   onRotate: (id: string, rotation: number) => void;
   onReorder: (dragIndex: number, hoverIndex: number) => void;
   onClearAll: () => void;
+  onToggleSelect: (id: string) => void;
 }
 
 export default function PreviewGrid({
@@ -18,6 +19,7 @@ export default function PreviewGrid({
   onRotate,
   onReorder,
   onClearAll,
+  onToggleSelect,
 }: PreviewGridProps) {
   const [zoomUrl, setZoomUrl] = useState<string | null>(null);
   const dragItem = useRef<number | null>(null);
@@ -57,7 +59,7 @@ export default function PreviewGrid({
       {/* Top Header Controls */}
       <div className="flex justify-between items-center bg-white/5 border border-white/8 px-4 py-3 rounded-xl">
         <div className="text-sm font-semibold text-gray-200">
-          Selected Images: <span className="text-purple-400 font-mono">{images.length}</span>
+          Selected Images: <span className="text-purple-400 font-mono">{images.filter(img => img.selected !== false).length} / {images.length}</span>
         </div>
         <button
           onClick={onClearAll}
@@ -71,6 +73,7 @@ export default function PreviewGrid({
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
         {images.map((img, idx) => {
           const isDragging = dragItem.current === idx;
+          const isSelected = img.selected !== false;
 
           return (
             <div
@@ -83,7 +86,9 @@ export default function PreviewGrid({
               className={`group relative glass-card rounded-xl overflow-hidden flex flex-col transition-all duration-300 border ${
                 isDragging 
                   ? "opacity-40 border-purple-500 scale-95" 
-                  : "border-white/5 hover:border-purple-500/30 hover:shadow-[0_4px_20px_rgba(168,85,247,0.06)] hover:-translate-y-0.5 cursor-grab active:cursor-grabbing"
+                  : isSelected
+                  ? "border-white/5 hover:border-purple-500/30 hover:shadow-[0_4px_20px_rgba(168,85,247,0.06)] hover:-translate-y-0.5 cursor-grab active:cursor-grabbing"
+                  : "opacity-45 border-white/2 cursor-grab active:cursor-grabbing"
               }`}
             >
               {/* Image Preview Container */}
@@ -94,6 +99,27 @@ export default function PreviewGrid({
                   style={{ transform: `rotate(${img.rotation}deg)` }}
                   className="max-w-full max-h-full object-contain transition-transform duration-200 pointer-events-none"
                 />
+
+                {/* Checkbox selector */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleSelect(img.id);
+                  }}
+                  className="absolute top-2 right-2 z-10 p-1.5 rounded-lg bg-black/60 border border-white/10 hover:bg-black/80 transition-colors cursor-pointer"
+                  title={isSelected ? "Deselect image" : "Select image"}
+                >
+                  <div className={`w-4 h-4 rounded-full flex items-center justify-center border transition-all ${
+                    isSelected
+                      ? "bg-purple-600 border-purple-500 text-white"
+                      : "border-white/30 text-transparent"
+                  }`}>
+                    <svg className="w-2.5 h-2.5 fill-current stroke-current" viewBox="0 0 20 20" strokeWidth="2">
+                      <path d="M0 11l2-2 5 5L18 3l2 2L7 18z" />
+                    </svg>
+                  </div>
+                </button>
 
                 {/* Badge Index */}
                 <div className="absolute top-2 left-2 bg-purple-600/90 text-white font-mono text-[10px] font-bold px-1.5 py-0.5 rounded">

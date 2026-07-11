@@ -121,6 +121,12 @@ export default function Home() {
     setImages((prev) => prev.map((img) => (img.id === id ? { ...img, rotation } : img)));
   };
 
+  const handleToggleSelectImage = (id: string) => {
+    setImages((prev) =>
+      prev.map((img) => (img.id === id ? { ...img, selected: img.selected === false ? true : false } : img))
+    );
+  };
+
   const handleReorder = (dragIndex: number, hoverIndex: number) => {
     setImages((prev) => {
       const updated = [...prev];
@@ -142,7 +148,8 @@ export default function Home() {
 
   // Compile and generate PDF locally on the client
   const handleGeneratePDF = async () => {
-    if (images.length === 0) return;
+    const selectedImages = images.filter((img) => img.selected !== false);
+    if (selectedImages.length === 0) return;
     setIsGenerating(true);
     setGenerationError(null);
     setProgressPercentage(5);
@@ -168,8 +175,8 @@ export default function Home() {
 
       // Step 2: Normalize image files via canvas
       const normalizedImages = [];
-      for (let i = 0; i < images.length; i++) {
-        const img = images[i];
+      for (let i = 0; i < selectedImages.length; i++) {
+        const img = selectedImages[i];
         try {
           const res = await normalizeImageClient(img.url, img.rotation, pdfOptions.quality);
           normalizedImages.push({
@@ -184,7 +191,7 @@ export default function Home() {
         }
 
         // Dynamically advance percentage based on image index
-        const progressOffset = Math.floor(20 + (40 * (i + 1)) / images.length);
+        const progressOffset = Math.floor(20 + (40 * (i + 1)) / selectedImages.length);
         setProgressPercentage(progressOffset);
       }
 
@@ -256,7 +263,7 @@ export default function Home() {
       const logItem: HistoryItem = {
         id: crypto.randomUUID(),
         title: downloadName,
-        imageCount: images.length,
+        imageCount: selectedImages.length,
         pdfSize: blob.size,
         createdAt: new Date().toISOString(),
       };
@@ -283,8 +290,9 @@ export default function Home() {
 
   // ZIP download simulation (triggers download of all images individually)
   const handleZipDownload = () => {
-    if (images.length === 0) return;
-    images.forEach((img, idx) => {
+    const selected = images.filter((img) => img.selected !== false);
+    if (selected.length === 0) return;
+    selected.forEach((img, idx) => {
       const link = document.createElement("a");
       link.href = img.url;
       link.download = `${idx + 1}-${img.name}`;
@@ -386,6 +394,7 @@ export default function Home() {
                 onRotate={handleRotateImage}
                 onReorder={handleReorder}
                 onClearAll={handleClearAll}
+                onToggleSelect={handleToggleSelectImage}
               />
             ) : (
               <div className="glass-card rounded-2xl p-12 text-center border border-white/5 select-none space-y-3">
@@ -408,7 +417,7 @@ export default function Home() {
               onGenerate={handleGeneratePDF}
               onZipExport={handleZipDownload}
               isGenerating={isGenerating}
-              disabled={images.length === 0}
+              disabled={images.filter((img) => img.selected !== false).length === 0}
             />
 
             <RecentHistory
