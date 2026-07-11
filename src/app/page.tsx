@@ -320,7 +320,7 @@ export default function Home() {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-screen overflow-hidden relative scroll-smooth select-none bg-[#07070a]">
+    <div className="flex-1 flex flex-col h-[100dvh] overflow-auto relative scroll-smooth select-none bg-[#07070a]">
       {/* Background Glows */}
       <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-purple-900/10 blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-900/10 blur-[120px] pointer-events-none" />
@@ -475,11 +475,11 @@ export default function Home() {
       </div>
 
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 overflow-hidden flex flex-col justify-between z-10 min-h-0">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 overflow-auto flex flex-col z-10 min-h-0">
         
         {/* Converter Section */}
         {activeTab === "converter" && (
-          <div className="flex-1 flex flex-col gap-4 overflow-hidden min-h-0 h-full py-1">
+          <div className="flex-1 flex flex-col gap-3 min-h-0 py-1">
             {/* Hero / Convert Section */}
             <section className="text-center max-w-2xl mx-auto space-y-1.5 flex-shrink-0">
               <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
@@ -490,28 +490,23 @@ export default function Home() {
               </p>
             </section>
 
-            <div className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6 overflow-hidden min-h-0 h-full">
+            <div className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 min-h-0">
               {/* Left / Middle: Inputs and Previews */}
-              <div className="lg:col-span-2 flex flex-col gap-4 overflow-hidden min-h-0 h-full pr-1">
+              <div className="flex flex-col gap-3 overflow-hidden min-h-0 pr-0.5">
               
-              {/* Input Card */}
-              <div className="glass-card rounded-xl p-4 sm:p-5 border border-white/5 space-y-4 flex-shrink-0">
-                <URLInput onImagesExtracted={handleImagesAdded} />
-                
-                <div className="relative flex items-center justify-center py-0.5">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-white/5" />
-                  </div>
-                  <span className="relative z-10 px-3 bg-[#0d0d12] text-[9px] uppercase font-bold tracking-widest text-gray-500">
-                    or upload locally
-                  </span>
+              {/* Input Card — Compact Inline */}
+              <div className="glass-card rounded-xl p-3 border border-white/5 flex-shrink-0 flex items-center gap-3">
+                <div className="flex-1 min-w-0">
+                  <URLInput onImagesExtracted={handleImagesAdded} compact />
                 </div>
-
-                <FileDropzone onImagesAdded={handleImagesAdded} />
+                <div className="h-7 w-px bg-white/10 flex-shrink-0 hidden sm:block" />
+                <div className="flex-shrink-0 hidden sm:block">
+                  <FileDropzone onImagesAdded={handleImagesAdded} compact />
+                </div>
               </div>
 
               {/* Preview Grid container (internal scrolling) */}
-              <div className="flex-1 overflow-y-auto min-h-0 pr-1">
+              <div className="flex-1 overflow-y-auto min-h-[120px]">
                 {images.length > 0 ? (
                   <PreviewGrid
                     images={images}
@@ -536,8 +531,8 @@ export default function Home() {
             </div>
 
             {/* Right Panel: Settings Sidebar (internal scrolling) */}
-            <div className="hidden lg:flex flex-col overflow-hidden min-h-0 h-full">
-              <div className="flex-1 overflow-y-auto pr-1">
+            <div className="hidden lg:flex flex-col overflow-y-auto min-h-0 max-h-full">
+              <div className="flex-1">
                 <PDFSettings
                   options={pdfOptions}
                   onChange={setPdfOptions}

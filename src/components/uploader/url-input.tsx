@@ -6,9 +6,10 @@ import { ImageMetadata } from "@/types";
 
 interface URLInputProps {
   onImagesExtracted: (images: ImageMetadata[]) => void;
+  compact?: boolean;
 }
 
-export default function URLInput({ onImagesExtracted }: URLInputProps) {
+export default function URLInput({ onImagesExtracted, compact }: URLInputProps) {
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -117,21 +118,21 @@ export default function URLInput({ onImagesExtracted }: URLInputProps) {
   };
 
   return (
-    <div className="space-y-3">
-      <form onSubmit={handleFetch} className="relative flex items-center">
-        <div className="absolute left-4 text-gray-400">
+    <div className={compact ? "w-full" : "space-y-3"}>
+      <form onSubmit={handleFetch} className="relative flex items-center w-full">
+        <div className={`absolute text-gray-400 ${compact ? "left-3" : "left-4"}`}>
           {detectedType === "instagram" ? (
-            <svg className="w-5 h-5 text-pink-500 animate-pulse stroke-current fill-none" viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg className={`${compact ? "w-4 h-4" : "w-5 h-5"} text-pink-500 animate-pulse stroke-current fill-none`} viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
               <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
               <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
             </svg>
           ) : detectedType === "image" ? (
-            <ImageIcon className="w-5 h-5 text-blue-400" />
+            <ImageIcon className={`${compact ? "w-4 h-4" : "w-5 h-5"} text-blue-400`} />
           ) : detectedType === "gallery" ? (
-            <Globe className="w-5 h-5 text-emerald-400" />
+            <Globe className={`${compact ? "w-4 h-4" : "w-5 h-5"} text-emerald-400`} />
           ) : (
-            <Link2 className="w-5 h-5" />
+            <Link2 className={`${compact ? "w-4 h-4" : "w-5 h-5"}`} />
           )}
         </div>
 
@@ -139,13 +140,17 @@ export default function URLInput({ onImagesExtracted }: URLInputProps) {
           type="text"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="Paste Instagram post, image URL, or web gallery link..."
-          className="w-full glass-input pl-12 pr-28 py-3.5 rounded-xl text-sm placeholder:text-gray-500"
+          placeholder={compact ? "Paste links..." : "Paste Instagram post, image URL, or web gallery link..."}
+          className={`w-full glass-input placeholder:text-gray-500 ${
+            compact 
+              ? "pl-9 pr-20 py-2 rounded-xl text-xs" 
+              : "pl-12 pr-28 py-3.5 rounded-xl text-sm"
+          }`}
           disabled={loading}
         />
 
         <div className="absolute right-2 flex items-center gap-1.5">
-          {detectedType && (
+          {detectedType && !compact && (
             <span className="hidden sm:inline-block px-2 py-1 rounded-md text-[10px] font-semibold tracking-wide uppercase bg-white/5 text-gray-300">
               {detectedType}
             </span>
@@ -153,18 +158,22 @@ export default function URLInput({ onImagesExtracted }: URLInputProps) {
           <button
             type="submit"
             disabled={!url.trim() || loading}
-            className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1 transition-all ${
+              compact
+                ? "px-2.5 py-1 rounded-md text-[10px]"
+                : "px-3 py-1.5 rounded-lg text-xs"
+            } ${
               url.trim() && !loading
                 ? "bg-purple-600 hover:bg-purple-500 text-white cursor-pointer"
                 : "bg-white/5 text-gray-500 cursor-not-allowed"
             }`}
           >
             {loading ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 className={`${compact ? "w-3 h-3" : "w-3.5 h-3.5"} animate-spin`} />
             ) : (
               <>
                 <span>Fetch</span>
-                <CornerDownLeft className="w-3 h-3 hidden sm:inline" />
+                {!compact && <CornerDownLeft className="w-3 h-3 hidden sm:inline" />}
               </>
             )}
           </button>
@@ -172,7 +181,9 @@ export default function URLInput({ onImagesExtracted }: URLInputProps) {
       </form>
 
       {error && (
-        <div className="flex items-start gap-2 p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs leading-relaxed animate-in fade-in slide-in-from-top-1">
+        <div className={`flex items-start gap-2 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs leading-relaxed animate-in fade-in slide-in-from-top-1 ${
+          compact ? "p-2 mt-2 text-[10px]" : "p-3.5"
+        }`}>
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <div className="flex-1">
             <span className="font-semibold">Extraction Failed:</span> {error}

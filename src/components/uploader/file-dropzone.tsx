@@ -9,9 +9,10 @@ import { getImageDimensions } from "@/lib/images/normalizer";
 interface FileDropzoneProps {
   onImagesAdded: (images: ImageMetadata[]) => void;
   maxFiles?: number;
+  compact?: boolean;
 }
 
-export default function FileDropzone({ onImagesAdded, maxFiles = 500 }: FileDropzoneProps) {
+export default function FileDropzone({ onImagesAdded, maxFiles = 500, compact }: FileDropzoneProps) {
   const [isDragActiveLocal, setIsDragActiveLocal] = useState(false);
 
   const onDrop = useCallback(
@@ -58,12 +59,31 @@ export default function FileDropzone({ onImagesAdded, maxFiles = 500 }: FileDrop
     maxFiles,
   });
 
+  if (compact) {
+    return (
+      <div
+        {...getRootProps()}
+        className={`relative overflow-hidden rounded-xl border border-dashed text-center cursor-pointer transition-all duration-300 py-2.5 px-4 flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99] w-full ${
+          isDragActive
+            ? "border-purple-500 bg-purple-500/5"
+            : "border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/8"
+        }`}
+      >
+        <input {...getInputProps()} />
+        <Upload className="w-3.5 h-3.5 text-purple-400" />
+        <span className="text-xs font-semibold text-gray-300">
+          {isDragActive ? "Drop images here" : "Upload Files"}
+        </span>
+      </div>
+    );
+  }
+
   return (
     <div
       {...getRootProps()}
       className={`relative overflow-hidden rounded-2xl border-2 border-dashed p-10 text-center cursor-pointer transition-all duration-300 ${
         isDragActive
-          ? "border-purple-500 bg-purple-500/5 shadow-[0_0_20px_rgba(168,85,247,0.15)]Scale-99"
+          ? "border-purple-500 bg-purple-500/5 shadow-[0_0_20px_rgba(168,85,247,0.15)] scale-99"
           : "border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/8"
       }`}
     >

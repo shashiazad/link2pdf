@@ -55,9 +55,9 @@ export default function PreviewGrid({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* Top Header Controls */}
-      <div className="flex justify-between items-center bg-white/5 border border-white/8 px-4 py-3 rounded-xl">
+      <div className="flex justify-between items-center bg-white/5 border border-white/8 px-3 py-2 rounded-lg">
         <div className="text-sm font-semibold text-gray-200">
           Selected Images: <span className="text-purple-400 font-mono">{images.filter(img => img.selected !== false).length} / {images.length}</span>
         </div>
@@ -69,8 +69,8 @@ export default function PreviewGrid({
         </button>
       </div>
 
-      {/* Grid Container */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+      {/* Grid Container — auto-fill adapts to any viewport/zoom */}
+      <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))' }}>
         {images.map((img, idx) => {
           const isDragging = dragItem.current === idx;
           const isSelected = img.selected !== false;
