@@ -385,7 +385,7 @@ export default function Home() {
                 Ctrl + V
               </span>
               <a
-                href="https://github.com/shashiazad/link2pdf"
+                href=""
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-300 hover:text-white border border-white/10 hover:border-white/20 bg-white/5 rounded-xl transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
